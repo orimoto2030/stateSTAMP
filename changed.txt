@@ -1,0 +1,132 @@
+SystemModelDataクラスの追加
+	JComboBoxのインスタンスを生成
+
+ControlStatesクラスについて
+DefaultListModel<StateData> listModel = AnalysisData.getInstance().getStateData()
+だと、ステートマシンを複数作るのが難しい
+SystemModelDataクラスでCAListとCSListを扱うようにすると、他クラスでの変更箇所が厖大になる？
+なんとか、Map<String, DfaultListModel<StateData>> 型とstateDataを供用できないか
+
+
+AnalysisDataクラスでstateDataを扱っているのが原因か？
+AnalysisDataクラスに、CAListとCSListを追加してみる
+CAListとCSListは追加する必要ないかも、
+
+12/15
+Addボタンを押しても、コンボボックスを弄らないと表示されない問題発生
+
+12/21
+12/15の問題は、単にCSMapListにデータがないためであると考えられる。
+修正はしたが、コンストラクタ時とコンボボックス選択時でスクロールペインを2つ生成しているので、後で修正したい。
+AnalysisDataクラスにsystemModelDataクラスのインスタンスを生成し、CSMapDataのキーの値毎に書き出すように加えた。読み出しも同様に行った。この後テスト予定。
+読み出し時に、CA,Stateなどの文字列を比較に使っているため、データ追加時にこれらの名前が使われたときのエラーハンドラを加える必要あり。
+
+1/12
+ControlStateやControlActionに関して、別のコンポーネントに同じStateやActionが入っているので修正が必要
+ControlStateとControlActions(あとStateMachineも)の
+systemModelData = new SystemModelData()
+を、AnalysisData.getSystemModelData()に変更
+
+1/28
+ControlStructureクラスで、コンポーネントにadd Nameをするときに、DefaultListModel<StateData>と<CAData>をnewしてCSMapListとCAMapListに追加するよう変更。
+1/12の問題は解決。
+コンボボックスを切り替えるたびにスクロールペインが追加されている？ようなので、上書きされるように変更したい。スクロールペインを書き換えても何も表示されていないということは、上書きはされているけどそもそも表示するものが何もない状態になっている？
+ControlStatesクラスのコンストラクタの
+listModel = systemModelData.getCS();
+はよくないかも。
+12/15の問題は継続
+
+2/20
+12/15の問題は解決。
+listModel = systemModelData.getCS();から
+listModel = CSMapList.get(name);に切り替えたら解決した。
+Control Structureで何か生成しないと、listModel = CSMapList.get(name)は空なので、表示できないエラーが発生する問題がある。
+ファイルオープン時、State-UCAの部分が未実装
+ファイルオープン時、systemModelData.setCSMapList(key, stateData);
+
+3/24
+StateMachineクラスで、removeAll()の影響で何か不具合があった気がするが、忘れてしまった。setSelectedIndexが画面切り替わると機能しないのは、新しいインスタンスを生成しているから、初期化されていた。
+遷移のCAを選択するとバグってしまう問題発生。
+analysisDataのmCADataを使っていたが、systemModelDataクラスのCAMapListを用いるようになり、mCADataが空になったせいで発生していた。comboBox切替時に、analysisDataのmCADataにCAMapListから現在のCAListを入れることで解決した。
+
+3/24
+状態や遷移をダブルクリックしたら時間制約を入力できるようにしたい。
+MousePaintCoreクラスのDrawStateメソッドのgにActionListenerを追加すればよさそう
+
+4/3
+gはローカル変数だし、何故かActionListenerに追加できないので、他の方法にする
+ダブルクリックして、状態のコンボボックを表示して、状態を選択できるようにする。
+
+4/4
+ローカル変数でもActionListenerに追加できることを確認
+
+4/17
+
+4/18
+GuardとUpdateをInvariantと同様に作成する
+
+
+5/14
+再描画したいとき、remove、変更、add、revalidate()をすればできた。
+Frameに直接追加する必要があるかどうかは分からないので、時間があるときに調べたい。
+残りやることは、各オートマトンに変数とチャネル、クロックを設定できるようにする必要がある、
+それをファイルへ書き出し、読み込みできるようにする必要がある。
+それらをxml形式に変換できるようにする必要がある。
+
+5/20
+ControlStatesクラスやStateMachineWithDeclarationクラスなどで、JListを用いる際に、引数にnullのデータを入れるとエラーになる。ControlStructureクラスで、コンポーネントに名前が付けられた時点でnewしているが、あまり良くない。いつか修正したい。
+Input Declarationボタンを押したとき、StateMachineWithDeclarationクラスのlistModelがnullの時がある。条件不明
+
+5/22
+latestSave2のctr2に状態を1つ加え、xmlへのコンバート時に仮に最初の状態を初期状態にして、検証可能モデルが作れるようにした。
+Verificationクラスのリストが、System Accidentsクラスのものなので、後で修正必要1
+検証するところは未だつくれていない。。。
+
+5/23
+VerificationクラスのVerificationButtonを押し、missかsuccessかを調べる。
+ツールで、ファイルのopenにミスするので、AnalysisDataクラスのReadDataクラスを修正する。
+
+5/28
+検証部分完成
+時間制約の削除や、変数宣言のリストのバグった表示を修正するひつようがある。
+
+10/19
+グローバルリストの表示バグを直したい
+スクロールペインにセットしているglobalListは正しいのか？
+
+11/1
+UCAStateTableの500行目あたり、修正必要
+状態やシステムモデルに書いた内容を保存する必要あり
+
+11/6
+先ずは、UCAStateTableのシステムモデルのコンボボックスを切り替えたら、状態のコンボボックスの内容が切り替わるようにしたい
+
+11/8
+状態コンボボックスの内容は切り替わるようになった
+セルの表示が、一度状態遷移図の画面で表示したままUCAの画面に切り替えないと表示されない、後々修正するひつようがある
+UCA抽出画面で、ハザードを設定しても保存されないバグがある（先輩のツールの時からそう）ので、後々修正するひつようがある。
+
+2026/12/8 
+保存したデータの読み込みがうまくいっていないので修正中
+各行で何をやろうとしているのかメモっていく
+今のままだと、おそらく424行目でState-UCAまではreadLineされる
+566行目でdoubleloopが読み込まれる
+569行目でS-3 finishが読み込まれる
+576行目でS-2 loopAが読み込まれる
+582行目でS-1 loopBが読み込まれる
+585行目でS-1とloopBに分けている
+587行目で長さが1の時はbreakしている
+ということは・・・？readLineが多いし、そもそも何やってんだこれ？
+588行目で状態番号（S-1など）をucadataに入れて、
+589行目で、、、？？？
+そもそも書き出しが間違っている可能性もある、書き出し側で何をしようとしているのか確認
+書き出しは833行目から？
+841行目の"CA-"や853行目の"e"の書き出しなの行われていない。代わりに謎のnullが書き出されている
+うまくループに入れていないことが考えれらる
+805行目の"State-UCA"の書き出しと861行目の"Verification"の書き出しはうまくいっているから、その間を考える
+834行目で各システムモデルの名前をプリントしている、ここではdoubleLoop
+837行目で
+
+
+
+
