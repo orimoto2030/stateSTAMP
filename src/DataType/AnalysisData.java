@@ -571,7 +571,8 @@ public class AnalysisData {
 					//全CA
 					//森元が修正
 					//邪道だけど、systemModelData.getCSMapList().get(key).get(i).getmCAData().getSize()を、systemModelData.getCAMapList().get(key).size()にする
-					for(int j=0;j<systemModelData.getCAMapList().get(key).size();j++) {
+					//for(int j=0;j<systemModelData.getCAMapList().get(key).size();j++) {
+					for(int j=0;j<systemModelData.getCSMapList().get(key).get(i).getmCAData().getSize();j++) {
 						int x = systemModelData.getCAMapList().get(key).size();
 						str = br.readLine();
 	

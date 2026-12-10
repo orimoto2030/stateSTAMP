@@ -125,8 +125,43 @@ UCA抽出画面で、ハザードを設定しても保存されないバグが�
 うまくループに入れていないことが考えれらる
 805行目の"State-UCA"の書き出しと861行目の"Verification"の書き出しはうまくいっているから、その間を考える
 834行目で各システムモデルの名前をプリントしている、ここではdoubleLoop
-837行目で
+837行目で?
 
+833,834は実行されている
+836は１周目は実行されなかった？が、２周目から実行された
+840行目は実行されなかった
 
+836が１周目実行されなかったのは、cp1（被コントロールプロセス）に状態がないからだ
+２周目はおそらく状態の数だけループされた
+S-3  finishなどは、1つのstring型の要素らしい
+840行目が実行されなかったのは、おそらくUCAを設定していないからだと思われる。
+となると、読み込み時にucaがないならスキップするようにすれば良い
 
+改めて566行目から確認してみる
+566行目はcp1、つまりシステムモデル名を読み込んでいる
+569行目は、おそらく状態名を読み込んでいる
+568行目は１周目にループに入らなかった。つまり、状態がないことは確認できているようだ
+２周目はループに入り、575まで実行される
+しかしUCAがない場合は574行目のループには入るのはおかしい。
+ループに入らないようにするか、ループに入っても問題ないように書き出すべきか。
+	private Map<String, DefaultListModel<CAData>> CAMapList = new HashMap<>();
+574行目は、まず上のCAMapListを取得し、
+	.get(key)
+で各コンポーネントのDefaultListModel<CAData>を取得し、
+	.size()
+でそのCADataのサイズ分ループしようとしている？？？
 
+邪道とか言ってる修正前は何をしているのか
+systemModelDataから全体の状態リストCSMapListを取得し、各コンポーネントの状態リストを取得.get(key)し、.get(i)でi番目の状態を取得し、.getmCAData()でucaデータ？を取得し、最後の.getSize()でその要素数を取得している
+これ元に戻した方がいいか？
+今ちゃんとucaデータを取得しているか確認
+systemModelData.getCSMapList().get(key).get(i).getmCAData().getSize();
+systemModelData.getCAMapList().get(key).size()
+上はCSMapListに含まれるDefaultListModel<StateData>に含まれるStateDataに含まれるDefaultListModel<CAData>mCADataのサイズを取得している
+下はCAMapListに含まれるDefaultListModel<CAData>のサイズを取得している
+ちゃんとmCADataのサイズを取得しないといけないし、そもそもCAMapListから取得できるmCADataとCSMapListから取得できるmCADataで一致するのか？
+709行目でCAMapListから正しくCAが書き出せてはいる
+よくわからんが両方試してみるか？
+まずは元に戻してみる
+コメント行などで今まで書いた各行で行っていることの説明はずれるので注意
+これは一度先輩のツールを動かしてみて確認する必要がありそうだ。
