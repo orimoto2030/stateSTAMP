@@ -1,0 +1,58 @@
+accident
+A-2  a2  testa2
+e
+A-1  a1  testa1
+e
+hazard
+H-2  h2  testh2
+e
+H-1  h1  testh1
+e
+safety
+SC-2  sc2  testsc2
+SC-1  sc1  testsc1
+CA
+CA-2  ca2  testca2
+CA-1  ca1  testca1
+State
+S-1  s2  
+0 1 e
+S-0  s1  
+1 0 e
+State-UCA
+S-1  s2  
+CA-0
+e
+e
+e
+e
+e
+e
+CA-1
+e
+e
+e
+e
+e
+e
+S-0  s1  
+CA-0
+e
+e
+e
+e
+e
+e
+CA-1
+e
+e
+e
+e
+e
+e
+model
+0  ctr1  184  71  153  120  
+1  cp1  257  350  168  147  
+arrow
+0 3 1 3 0 1 e
+component
